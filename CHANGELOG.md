@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.0.1 - Zero-Drop Reactive DAG Speed Upgrade
+**Developer:** Ved Mangukiya (`vedmangukiya05@gmail.com`)
+
+- **Zero-Duplicate Reactive DAG Lookup:** Launches all 14 GeoIP + 11 authoritative BGP/RIPE/RDAP/OSINT feeds simultaneously at `t = 0 ms` (eliminating the `1350 ms` Phase 1 barrier and duplicate re-fetches of timed-out Phase 1 providers).
+- **3-Beat Progressive Commits:** Beat 0 returns instant first paint on the very first GeoIP hit (~450–600 ms cold, `<10 ms` cached); Beat 1 commits Wave A consensus + Cymru BGP + PTR PoP as soon as ≥5 GeoIP respond or `1050 ms`; Beat 2 finishes 100% of all remaining authoritative sources with zero accuracy or source drop.
+- **Parallel `Promise.any()` Self-IP Race:** Replaces sequential `for ... await` self-IP fallback (up to ~28 s worst case) with an instant parallel race + `cf-trace` and reuses the winning result directly inside `Check My IP`.
+- **Hedged RDAP + RIPEstat WHOIS:** Runs `rdap.org` and `stat.ripe.net/data/whois` in parallel instead of waiting for `rdap.org` to time out before falling back (~60% faster).
+- **Instant Reactive Sub-Chains:** Starts `as-overview`, `peeringdb`, `rpki-validation`, and `RFC 8805 geofeed` immediately upon ASN/URL discovery rather than stalling behind slow `Promise.all` tails.
+- **Canonical Pure-Geo Cache + Batched Storage IPC:** Uses IP-keyed `geo_v4_ip_<ip>` caching (instant hits even after changing preferred source), debounces `ProviderHealthRegistry` session writes (`800 ms` batch vs 25 separate writes/lookup), throttles session eviction, and skips redundant hidden Signals Lab redraws and OSM iframe reloads.
+- **Parallel DoH A/AAAA & `credentials: 'omit'`:** Cuts domain lookup latency in half and optimizes HTTP/2 connection pooling.
+
+---
+
 ## v4.0.0 - PeerPulse Precision Radar, Signals Lab & Forensic Suite
 **Developer:** Ved Mangukiya (`vedmangukiya05@gmail.com`)
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PeerPulse - Chat Location, Radar Map & Signal Lab",
   "short_name": "PeerPulse",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "author": "Ved Mangukiya <vedmangukiya05@gmail.com>",
   "homepage_url": "https://github.com/Ved-mangukiya/PeerPulse",
   "description": "Precision country, city, geodesic radar map, fiber-ping physics, VPN risk, and device clues on OmeTV, OpenTalk, Monkey, Uhmegle, and all video chats. By Ved Mangukiya.",

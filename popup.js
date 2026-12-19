@@ -355,7 +355,8 @@ function updateMapView(peer) {
   els.liveMapFrame.style.display = 'block';
   els.liveMapFrame.classList.toggle('dark-tiles', mode === 'osm-dark');
   const mapUrl = computeAspectCorrectedOsmUrl(peer.lat, peer.lon, peer);
-  const key = `${peer.lat.toFixed(5)},${peer.lon.toFixed(5)},${mode},${peer.clusterRadiusKm || 15}`;
+  // Quantize to ~110m (0.001°) so minor Wave A->B centroid tweaks don't flash/reload the OSM iframe
+  const key = `${(Math.round(peer.lat * 1000) / 1000).toFixed(3)},${(Math.round(peer.lon * 1000) / 1000).toFixed(3)},${mode},${Math.round((peer.clusterRadiusKm || 15) / 10)}`;
   if (lastMapKey !== key) {
     lastMapKey = key;
     els.liveMapFrame.classList.remove('loaded');
@@ -554,7 +555,10 @@ function renderLivePeer() {
     els.liveApiBreakdownCard.style.display = 'none';
   }
 
-  renderSignalsLab();
+  // Only redraw heavy HiDPI Signals Lab canvases when Signals Lab tab is actually visible
+  if (document.getElementById('panel-signals')?.classList.contains('active')) {
+    renderSignalsLab();
+  }
 }
 
 function renderSignalsLab() {
