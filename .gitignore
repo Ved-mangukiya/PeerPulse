@@ -1,0 +1,19 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Packaging & Temp
+*.zip
+*.crx
+*.pem
+node_modules/
+.env
+.env.*
+dist/
+build/
+tmp/
