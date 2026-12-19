@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PeerPulse - WebRTC Peer Locator (Extension Popup)
+  PeerPulse v4.0 - Pro WebRTC Peer Locator & Telemetry Command Center
   Copyright (c) 2026 Ved Mangukiya <vedmangukiya05@gmail.com>
   GitHub: https://github.com/Ved-mangukiya
   License: All Rights Reserved. Unauthorized copying, rebranding, or redistribution prohibited.
@@ -9,7 +9,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PeerPulse - Chat Location &amp; Map Finder</title>
+  <title>PeerPulse v4.0 - Chat Location, Radar Map &amp; Forensic Lab</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
@@ -18,361 +18,449 @@
       <div class="brand">
         <img src="icons/icon48.png" alt="PeerPulse" class="logo" />
         <div class="brand-copy">
-          <h1>Peer<span>Pulse</span></h1>
-          <p class="subtitle">Live Chat Location &amp; Map</p>
+          <h1>Peer<span>Pulse</span> <em class="ver-chip">v4</em></h1>
+          <p class="subtitle">Precision Location, Radar &amp; Signal Lab</p>
         </div>
       </div>
       <div class="toggles">
-        <label class="toggle-chip" title="Show or hide floating box on video chat pages (Alt+Shift+P)">
+        <label class="toggle-chip" title="Show/hide floating box on video chat pages (Alt+Shift+P)">
           <input type="checkbox" id="hudToggle" />
-          <span>Box</span>
+          <span>HUD</span>
         </label>
-        <label class="toggle-chip" title="Blur IP addresses for YouTubers & streamers (Alt+Shift+M)">
+        <label class="toggle-chip" title="Blur IP & rDNS numbers for streaming (Alt+Shift+M)">
           <input type="checkbox" id="privacyToggle" />
           <span>Hide IP</span>
         </label>
-        <button type="button" class="btn-mini" id="compactSizeBtn" title="Reset window to default size (390×480)">Default</button>
+        <button type="button" class="btn-mini" id="openFullTabBtn" title="Open spacious 2-column command center in a new tab">Tab ↗</button>
       </div>
     </header>
 
     <div class="session-strip" id="sessionStrip">
       <div class="session-left">
         <span class="session-dot" id="sessionDot"></span>
-        <span class="session-text" id="sessionText">Checking extension status…</span>
+        <span class="session-text" id="sessionText">Checking status…</span>
       </div>
       <div class="session-actions">
-        <button type="button" class="btn-mini" id="quickSelfTestBtn" title="Test the tracker using your own internet IP">Check My IP</button>
+        <span class="session-counter" id="sessionCounter" style="display:none;">0 matches</span>
+        <button type="button" class="btn-mini" id="quickSelfTestBtn" title="Detect your own public IP and test all 14+ sources">Check My IP</button>
       </div>
     </div>
 
     <nav class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="live" role="tab">Current Match</button>
-      <button type="button" class="tab" data-tab="history" role="tab">Saved <span class="pill" id="historyCount">0</span></button>
-      <button type="button" class="tab" data-tab="settings" role="tab">Settings &amp; Help</button>
+      <button type="button" class="tab active" data-tab="live" role="tab" aria-selected="true">Live</button>
+      <button type="button" class="tab" data-tab="signals" role="tab" aria-selected="false">Signals Lab</button>
+      <button type="button" class="tab" data-tab="history" role="tab" aria-selected="false">Saved <span class="pill" id="historyCount">0</span></button>
+      <button type="button" class="tab" data-tab="settings" role="tab" aria-selected="false">Settings</button>
     </nav>
 
     <main class="content">
-      <!-- LIVE TAB -->
-      <section class="panel active" id="panel-live">
+      <!-- ==================== LIVE TAB ==================== -->
+      <section class="panel active" id="panel-live" role="tabpanel">
         <div id="snapshotBanner" class="snapshot-banner" style="display:none;">
-          <span>Viewing a saved match</span>
-          <button type="button" class="btn-mini" id="returnLiveBtn">Back to Current</button>
+          <span>Inspecting saved match snapshot</span>
+          <button type="button" class="btn-mini" id="returnLiveBtn">Back to Live</button>
         </div>
 
         <div id="liveEmpty" class="empty-card">
           <div class="empty-emblem" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
           </div>
-          <div class="empty-title">Ready to Find Location</div>
+          <div class="empty-title">Ready for Live Telemetry</div>
           <div class="empty-desc">
-            Open <strong>OmeTV, OpenTalk, Monkey, Uhmegle</strong>, or any video chat and match with someone. Their city, country, distance, and map will show up here automatically.
+            Open <strong>OmeTV, OpenTalk, Monkey, Uhmegle</strong>, or any video chat. PeerPulse cross-checks <strong>14+ GeoIP sources, Team Cymru BGP, RIPE Atlas &amp; fiber RTT physics</strong> automatically.
           </div>
           <div class="empty-actions">
             <button type="button" class="btn-primary" id="emptyTestSelfBtn">Test on My Own IP</button>
           </div>
         </div>
 
-        <div id="liveCard" class="peer-card" style="display:none;">
-          <div class="peer-head">
-            <div class="country-pill" id="liveFlag">-</div>
-            <div class="peer-main">
-              <div class="peer-country" id="livePrimaryLoc">-</div>
-              <div class="peer-city" id="liveSecondaryLoc">-</div>
-            </div>
-          </div>
-
-          <div class="badge-row" id="liveBadges"></div>
-
-          <div class="signal-banner" id="liveSignalBanner" style="display:none;">
-            <span id="liveSignalLabel" class="signal-title"></span>
-            <span id="liveSignalHint" class="signal-desc"></span>
-          </div>
-
-          <div class="quick-actions">
-            <a id="liveMapLink" class="btn-primary action-btn" href="#" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
-            <a id="liveSatLink" class="btn-secondary action-btn" href="#" target="_blank" rel="noopener noreferrer">Satellite ↗</a>
-            <button type="button" class="btn-secondary" id="liveCopyAll">Copy Info</button>
-            <button type="button" class="btn-secondary" id="liveRecheckBtn" title="Refresh location from all sources">Refresh</button>
-          </div>
-
-          <div class="full-loc-box" id="liveFullLocBox">
-            <div class="full-loc-text" id="liveFullLocText">-</div>
-            <div class="landmark-line" id="liveDbCities" style="display:none;"></div>
-          </div>
-
-          <div id="mapPreviewWrap" class="map-preview-wrap" style="display:none;">
-            <div class="map-placeholder" id="mapPlaceholder">Loading map preview…</div>
-            <iframe
-              id="liveMapFrame"
-              class="map-frame"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              title="Area Map"
-            ></iframe>
-            <a id="mapOverlayLink" class="map-overlay-chip" href="#" target="_blank" rel="noopener noreferrer">Full Map ↗</a>
-          </div>
-
-          <div class="section-card">
-            <div class="section-title">Internet &amp; Connection</div>
-            <div class="detail-grid">
-              <div class="detail-label">Using</div>
-              <div class="detail-value" id="liveConnMode">-</div>
-
-              <div class="detail-label">IP Address</div>
-              <div class="detail-value mono-row">
-                <span id="liveIp" class="mono">-</span>
-                <button type="button" class="btn-mini" id="liveCopyIp">Copy</button>
+        <div id="liveCard" class="live-layout" style="display:none;">
+          <div class="live-col-main">
+            <div class="peer-card">
+              <div class="peer-head">
+                <div class="country-pill" id="liveFlag">-</div>
+                <div class="peer-main">
+                  <div class="peer-country" id="livePrimaryLoc">-</div>
+                  <div class="peer-city" id="liveSecondaryLoc">-</div>
+                </div>
+                <button type="button" class="star-icon-btn" id="liveStarBtn" title="Star / Bookmark this match">
+                  <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>
+                </button>
               </div>
 
-              <div class="detail-label">Internet Provider</div>
-              <div class="detail-value" id="liveIsp">-</div>
-
-              <div class="detail-label">Provider Site</div>
-              <div class="detail-value" id="liveIspDomain">-</div>
-
-              <div class="detail-label">Network ID</div>
-              <div class="detail-value" id="liveAsn">-</div>
-
-              <div class="detail-label">Server Name</div>
-              <div class="detail-value" id="liveRdns">-</div>
-
-              <div class="detail-label">City Hub</div>
-              <div class="detail-value" id="livePtrPop">-</div>
-
-              <div class="detail-label">IP Block</div>
-              <div class="detail-value" id="liveBgpPrefix">-</div>
-
-              <div class="detail-label">Owner Info</div>
-              <div class="detail-value" id="liveRdap">-</div>
-
-              <div class="detail-label">Open Ports</div>
-              <div class="detail-value" id="liveShodan">-</div>
-
-              <div class="detail-label">Ping &amp; Link</div>
-              <div class="detail-value" id="liveWebrtc">-</div>
-            </div>
-          </div>
-
-          <div class="section-card" id="liveMediaCard" style="display:none;">
-            <div class="section-title">Camera &amp; Device Guess</div>
-            <div class="detail-grid">
-              <div class="detail-label">Likely Device</div>
-              <div class="detail-value" id="liveDeviceVerdict">-</div>
-
-              <div class="detail-label">Video Quality</div>
-              <div class="detail-value" id="liveVideoRes">-</div>
-
-              <div class="detail-label">Screen Shape</div>
-              <div class="detail-value" id="liveVideoOrient">-</div>
-
-              <div class="detail-label">Speed / FPS</div>
-              <div class="detail-value" id="liveVideoRate">-</div>
-
-              <div class="detail-label">Video Format</div>
-              <div class="detail-value" id="liveVideoCodec">-</div>
-
-              <div class="detail-label">Stream Health</div>
-              <div class="detail-value" id="liveVideoHealth">-</div>
-
-              <div class="detail-label">Mic / Audio</div>
-              <div class="detail-value" id="liveAudio">-</div>
-
-              <div class="detail-label">Browser / App</div>
-              <div class="detail-value" id="liveSdpEngine">-</div>
-            </div>
-          </div>
-
-          <div class="section-card" id="liveApiBreakdownCard" style="display:none;">
-            <div class="section-title">Compare Location Sources (Click any row to move map pin)</div>
-            <div id="liveApiList" class="api-list"></div>
-          </div>
-
-          <div class="section-card">
-            <div class="section-title">Exact Area Details</div>
-            <div class="detail-grid">
-              <div class="detail-label">Match Quality</div>
-              <div class="detail-value" id="liveConsensus">-</div>
-
-              <div class="detail-label">City</div>
-              <div class="detail-value" id="liveCity">-</div>
-
-              <div class="detail-label">Area / District</div>
-              <div class="detail-value" id="liveDistrict">-</div>
-
-              <div class="detail-label">State / Region</div>
-              <div class="detail-value" id="liveState">-</div>
-
-              <div class="detail-label">ZIP / Pin Code</div>
-              <div class="detail-value" id="livePostal">-</div>
-
-              <div class="detail-label">Map Coordinates</div>
-              <div class="detail-value mono-row">
-                <span id="liveCoords" class="mono">-</span>
-                <button type="button" class="btn-mini" id="liveCopyCoords">Copy</button>
+              <!-- 3-Metric Telemetry KPI Strip -->
+              <div class="kpi-strip">
+                <div class="kpi-box">
+                  <span class="kpi-val" id="kpiAccuracy">--%</span>
+                  <span class="kpi-lbl">Confidence</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-val" id="kpiRisk">--</span>
+                  <span class="kpi-lbl">VPN Risk</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-val" id="kpiRtt">--</span>
+                  <span class="kpi-lbl">Min Ping</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-val" id="kpiDist">--</span>
+                  <span class="kpi-lbl">Distance</span>
+                </div>
               </div>
 
-              <div class="detail-label">Distance</div>
-              <div class="detail-value" id="liveDistance">-</div>
+              <div class="badge-row" id="liveBadges"></div>
 
-              <div class="detail-label">Speed Check</div>
-              <div class="detail-value" id="livePhysics">-</div>
+              <div class="signal-banner" id="liveSignalBanner" style="display:none;">
+                <span id="liveSignalLabel" class="signal-title"></span>
+                <span id="liveSignalHint" class="signal-desc"></span>
+              </div>
+
+              <div class="quick-actions">
+                <a id="liveMapLink" class="btn-primary action-btn" href="#" target="_blank" rel="noopener noreferrer">Maps ↗</a>
+                <a id="liveSatLink" class="btn-secondary action-btn" href="#" target="_blank" rel="noopener noreferrer">Satellite ↗</a>
+                <button type="button" class="btn-secondary" id="liveCopyAll">Copy Info</button>
+                <button type="button" class="btn-secondary" id="liveRecheckBtn" title="Force refresh across all 14+ sources">Refresh</button>
+              </div>
+
+              <div class="full-loc-box">
+                <div class="full-loc-text" id="liveFullLocText">-</div>
+                <div class="landmark-line" id="liveDbCities" style="display:none;"></div>
+              </div>
+
+              <!-- Dual-Mode Interactive Map: Tactical Vector Radar / Dark OSM / Light OSM -->
+              <div class="map-card">
+                <div class="map-toolbar">
+                  <div class="map-modes">
+                    <button type="button" class="seg-btn active" data-mapmode="radar">Vector Radar</button>
+                    <button type="button" class="seg-btn" data-mapmode="osm-dark">Dark Street</button>
+                    <button type="button" class="seg-btn" data-mapmode="osm-light">Light Street</button>
+                  </div>
+                  <div class="map-zoom-btns" id="radarControls">
+                    <button type="button" class="btn-mini" id="mapZoomInBtn" title="Zoom in">+</button>
+                    <button type="button" class="btn-mini" id="mapZoomOutBtn" title="Zoom out">−</button>
+                    <button type="button" class="btn-mini" id="mapFitBtn" title="Fit user, peer, and all sources">Fit</button>
+                  </div>
+                </div>
+                <div class="map-preview-wrap" id="mapPreviewWrap">
+                  <canvas id="radarCanvas" class="radar-canvas"></canvas>
+                  <div id="radarTooltip" class="radar-tooltip" style="display:none;"></div>
+                  <div class="map-placeholder" id="mapPlaceholder" style="display:none;">Loading OpenStreetMap…</div>
+                  <iframe
+                    id="liveMapFrame"
+                    class="map-frame"
+                    style="display:none;"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    title="Area Map"
+                  ></iframe>
+                  <a id="mapOverlayLink" class="map-overlay-chip" href="#" target="_blank" rel="noopener noreferrer">Open Full ↗</a>
+                </div>
+              </div>
+
+              <!-- Snapshot / Match Note -->
+              <div class="note-row">
+                <input type="text" id="liveNoteInput" placeholder="Add a personal note to this match (auto-saves)…" maxlength="280" />
+              </div>
             </div>
           </div>
 
-          <div class="section-card">
-            <div class="section-title">Country &amp; Time Info</div>
-            <div class="detail-grid">
-              <div class="detail-label">Phone Code</div>
-              <div class="detail-value" id="liveCallingCode">-</div>
+          <div class="live-col-side">
+            <div class="section-card" id="liveApiBreakdownCard" style="display:none;">
+              <div class="section-title">Compare Sources (Click to Lock Pin)</div>
+              <div id="liveApiList" class="api-list"></div>
+            </div>
 
-              <div class="detail-label">Capital City</div>
-              <div class="detail-value" id="liveCapital">-</div>
+            <div class="section-card">
+              <div class="section-title">Internet &amp; Connection</div>
+              <div class="detail-grid">
+                <div class="detail-label">Using</div><div class="detail-value" id="liveConnMode">-</div>
+                <div class="detail-label">IP Address</div>
+                <div class="detail-value mono-row">
+                  <span id="liveIp" class="mono">-</span>
+                  <button type="button" class="btn-mini" id="liveCopyIp">Copy</button>
+                </div>
+                <div class="detail-label">Provider</div><div class="detail-value" id="liveIsp">-</div>
+                <div class="detail-label">Provider Site</div><div class="detail-value" id="liveIspDomain">-</div>
+                <div class="detail-label">Network ID</div><div class="detail-value" id="liveAsn">-</div>
+                <div class="detail-label">rDNS Host</div><div class="detail-value" id="liveRdns">-</div>
+                <div class="detail-label">PoP / Hub</div><div class="detail-value" id="livePtrPop">-</div>
+                <div class="detail-label">BGP / RPKI</div><div class="detail-value" id="liveBgpPrefix">-</div>
+                <div class="detail-label">RIR / Abuse</div><div class="detail-value" id="liveRirAbuse">-</div>
+                <div class="detail-label">Ping &amp; Link</div><div class="detail-value" id="liveWebrtc">-</div>
+              </div>
+            </div>
 
-              <div class="detail-label">Currency</div>
-              <div class="detail-value" id="liveCurrency">-</div>
-
-              <div class="detail-label">Their Local Time</div>
-              <div class="detail-value" id="liveTime">-</div>
-
-              <div class="detail-label">Checked Using</div>
-              <div class="detail-value" id="liveMeta">-</div>
+            <div class="section-card">
+              <div class="section-title">Area &amp; Geodesy</div>
+              <div class="detail-grid">
+                <div class="detail-label">Match Quality</div><div class="detail-value" id="liveConsensus">-</div>
+                <div class="detail-label">City</div><div class="detail-value" id="liveCity">-</div>
+                <div class="detail-label">Area / District</div><div class="detail-value" id="liveDistrict">-</div>
+                <div class="detail-label">State / Region</div><div class="detail-value" id="liveState">-</div>
+                <div class="detail-label">ZIP / Pin</div><div class="detail-value" id="livePostal">-</div>
+                <div class="detail-label">Coordinates</div>
+                <div class="detail-value mono-row">
+                  <span id="liveCoords" class="mono">-</span>
+                  <button type="button" class="btn-mini" id="liveCopyCoords">Copy</button>
+                </div>
+                <div class="detail-label">Distance</div><div class="detail-value" id="liveDistance">-</div>
+                <div class="detail-label">Fiber Physics</div><div class="detail-value" id="livePhysics">-</div>
+                <div class="detail-label">Local Time</div><div class="detail-value" id="liveTime">-</div>
+                <div class="detail-label">Locale</div><div class="detail-value" id="liveLocale">-</div>
+                <div class="detail-label">Checked Via</div><div class="detail-value" id="liveMeta">-</div>
+              </div>
             </div>
           </div>
         </div>
 
         <form id="manualLookupForm" class="manual-box">
-          <input type="text" id="manualIpInput" placeholder="Search any IP address manually (e.g. 8.8.8.8)" autocomplete="off" />
+          <input type="text" id="manualIpInput" placeholder="Search IP, IP:port, IPv6, or domain (e.g. 8.8.8.8 or dns.google)" autocomplete="off" />
           <button type="submit" class="btn-secondary" id="manualLookupBtn">Search</button>
         </form>
         <div id="manualStatus" class="status-msg"></div>
       </section>
 
-      <!-- HISTORY TAB -->
-      <section class="panel panel-history" id="panel-history">
-        <div class="history-toolbar">
-          <input type="text" id="historySearch" placeholder="Search saved matches by city, country, provider, or IP…" />
-          <button type="button" class="btn-secondary" id="exportBtn" title="Download saved list">Save File</button>
-          <button type="button" class="btn-danger" id="clearHistoryBtn" title="Delete all saved matches">Clear</button>
+      <!-- ==================== SIGNALS LAB TAB ==================== -->
+      <section class="panel" id="panel-signals" role="tabpanel">
+        <div id="signalsEmpty" class="empty-card">
+          <div class="empty-title">Signals Lab Waiting</div>
+          <div class="empty-desc">Match with someone or run <strong>Check My IP</strong> to inspect RTT distributions, speed-of-light physics, VPN risk factors, SDP OS fingerprints, and live API health.</div>
         </div>
-        <div class="history-hint">Click any saved match below to open its map and details.</div>
+
+        <div id="signalsContent" style="display:none; flex-direction:column; gap:9px;">
+          <div class="section-card">
+            <div class="section-title">VPN / Proxy Risk &amp; Confidence Score</div>
+            <div class="risk-row">
+              <canvas id="riskGaugeCanvas" class="risk-canvas"></canvas>
+              <div class="risk-details">
+                <div class="risk-headline" id="labRiskLabel">-</div>
+                <div class="badge-row" id="labRiskFactors"></div>
+                <div class="hint" id="labAccuracyBreakdown">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">WebRTC RTT Distribution &amp; Stability</div>
+            <canvas id="rttChartCanvas" class="telemetry-canvas"></canvas>
+            <div class="stat-grid-5">
+              <div class="stat-chip"><span id="rttMin">-</span><small>Min</small></div>
+              <div class="stat-chip"><span id="rttP10">-</span><small>P10</small></div>
+              <div class="stat-chip"><span id="rttMed">-</span><small>Med</small></div>
+              <div class="stat-chip"><span id="rttP95">-</span><small>P95</small></div>
+              <div class="stat-chip"><span id="rttStd">-</span><small>±Jitter</small></div>
+            </div>
+            <div class="detail-grid compact-grid">
+              <div class="detail-label">Stability</div><div class="detail-value" id="labRttStability">-</div>
+              <div class="detail-label">STUN vs RTCP</div><div class="detail-value" id="labRttSources">-</div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">CBG Speed-of-Light Fiber Physics (ITU-T G.652)</div>
+            <canvas id="physicsCanvas" class="telemetry-canvas-tall"></canvas>
+            <div class="detail-grid compact-grid">
+              <div class="detail-label">Fiber Bounds</div><div class="detail-value" id="labPhysicsBounds">-</div>
+              <div class="detail-label">Expected RTT</div><div class="detail-value" id="labPhysicsExpected">-</div>
+              <div class="detail-label">Light Util %</div><div class="detail-value" id="labFiberUtil">-</div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">OS, Browser &amp; Virtual-Camera Forensics</div>
+            <div id="osBarsWrap" class="bars-wrap"></div>
+            <div class="detail-grid compact-grid">
+              <div class="detail-label">Device Verdict</div><div class="detail-value" id="labDeviceVerdict">-</div>
+              <div class="detail-label">Virtual Cam</div><div class="detail-value" id="labVcamScore">-</div>
+              <div class="detail-label">SDP Engine</div><div class="detail-value" id="labSdpEngine">-</div>
+              <div class="detail-label">H.264 / Codecs</div><div class="detail-value" id="labCodecs">-</div>
+              <div class="detail-label">Video Stream</div><div class="detail-value" id="labVideoDetail">-</div>
+              <div class="detail-label">Audio / MOS</div><div class="detail-value" id="labAudioDetail">-</div>
+              <div class="detail-label">Local Decoder</div><div class="detail-value" id="labLocalDecoder">-</div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">ICE / NAT Path, BGP, RDAP &amp; Shodan</div>
+            <div class="detail-grid compact-grid">
+              <div class="detail-label">ICE Topology</div><div class="detail-value" id="labIceTopo">-</div>
+              <div class="detail-label">DTLS / SRTP</div><div class="detail-value" id="labCrypto">-</div>
+              <div class="detail-label">Dual-Stack</div><div class="detail-value" id="labDualStack">-</div>
+              <div class="detail-label">ASN Holder</div><div class="detail-value" id="labAsHolder">-</div>
+              <div class="detail-label">RDAP / Net</div><div class="detail-value" id="labRdap">-</div>
+              <div class="detail-label">Geofeed LPM</div><div class="detail-value" id="labGeofeed">-</div>
+              <div class="detail-label">PeeringDB</div><div class="detail-value" id="labPeering">-</div>
+              <div class="detail-label">Shodan Ports</div><div class="detail-value" id="labShodan">-</div>
+              <div class="detail-label">IPv6 Type</div><div class="detail-value" id="labIpv6Info">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title-row">
+            <span class="section-title">API Health &amp; Latency Benchmarks</span>
+            <button type="button" class="btn-mini" id="resetHealthBtn">Reset Cooldowns</button>
+          </div>
+          <div id="providerHealthList" class="health-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SAVED HISTORY TAB ==================== -->
+      <section class="panel panel-history" id="panel-history" role="tabpanel">
+        <div class="analytics-strip" id="historyAnalytics">
+          <div class="kpi-box"><span class="kpi-val" id="statTotal">0</span><span class="kpi-lbl">Saved</span></div>
+          <div class="kpi-box"><span class="kpi-val" id="statCountries">0</span><span class="kpi-lbl">Countries</span></div>
+          <div class="kpi-box"><span class="kpi-val" id="statMobile">0%</span><span class="kpi-lbl">Mobile</span></div>
+          <div class="kpi-box"><span class="kpi-val" id="statVpn">0%</span><span class="kpi-lbl">VPN</span></div>
+          <div class="kpi-box"><span class="kpi-val" id="statAvgRtt">-</span><span class="kpi-lbl">Avg ms</span></div>
+        </div>
+
+        <div class="analytics-bars-grid" id="historyBarsWrap" style="display:none;">
+          <div class="section-card">
+            <div class="section-title">Top Countries</div>
+            <div id="topCountriesBars" class="bars-wrap"></div>
+          </div>
+          <div class="section-card">
+            <div class="section-title">Top ISPs</div>
+            <div id="topIspsBars" class="bars-wrap"></div>
+          </div>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="text" id="historySearch" placeholder="Search city, country, ISP, IP, note…" />
+          <select id="historySort" class="sort-select" aria-label="Sort saved matches">
+            <option value="newest">Newest</option>
+            <option value="furthest">Furthest</option>
+            <option value="closest">Closest</option>
+            <option value="fastest">Lowest Ping</option>
+            <option value="accuracy">Best Match</option>
+            <option value="risk">VPN Risk</option>
+          </select>
+        </div>
+
+        <div class="filter-row" id="historyFilters">
+          <button type="button" class="chip-filter active" data-filter="all">All</button>
+          <button type="button" class="chip-filter" data-filter="starred">★ Starred</button>
+          <button type="button" class="chip-filter" data-filter="fixed">Wi-Fi</button>
+          <button type="button" class="chip-filter" data-filter="mobile">Mobile</button>
+          <button type="button" class="chip-filter" data-filter="vpn">VPN/Proxy</button>
+          <button type="button" class="chip-filter" data-filter="verified">High Match</button>
+          <span class="filter-spacer"></span>
+          <button type="button" class="btn-mini" id="exportJsonBtn" title="Export JSON">JSON</button>
+          <button type="button" class="btn-mini" id="exportCsvBtn" title="Export CSV">CSV</button>
+          <button type="button" class="btn-mini" id="exportMdBtn" title="Copy Markdown report of current match">MD</button>
+          <button type="button" class="btn-danger-mini" id="clearHistoryBtn" title="Delete all saved matches">Clear</button>
+        </div>
+
         <div id="historyList" class="history-list"></div>
       </section>
 
-      <!-- SETTINGS & HELP TAB -->
-      <section class="panel" id="panel-settings">
+      <!-- ==================== SETTINGS TAB ==================== -->
+      <section class="panel" id="panel-settings" role="tabpanel">
         <div class="setting-group">
           <label for="autoUniversalToggle">
-            Works on Every Video Chat Site
-            <span class="status-tag active" id="universalStatusTag">Auto-Active</span>
+            Universal Video Chat Detection
+            <span class="status-tag active">Auto-Active</span>
           </label>
-          <p class="hint">Automatically works on <strong>OmeTV, OpenTalk, Monkey, MonkeyTalk, Uhmegle, Uhmingle, Omegle</strong>, and any video chat site. On normal websites (like YouTube or Google), the box stays hidden.</p>
+          <p class="hint">Works out of the box on <strong>OmeTV, OpenTalk, Monkey, Uhmegle, Uhmingle</strong> &amp; every WebRTC site. Normal sites stay clean with zero DOM until a live call starts.</p>
           <label class="switch-row">
-            <span>Auto-pop up box when a call starts on any website</span>
+            <span>Auto-show HUD when a call starts on any new site</span>
             <input type="checkbox" id="autoUniversalToggle" />
           </label>
           <div class="manual-box">
-            <input type="text" id="muteSiteInput" placeholder="Hide box on a site (e.g. meet.google.com)" autocomplete="off" />
+            <input type="text" id="muteSiteInput" placeholder="Hide HUD on domain (e.g. meet.google.com)" autocomplete="off" />
             <button type="button" class="btn-secondary" id="addMuteSiteBtn">Hide</button>
           </div>
           <div id="mutedSitesList" class="domain-chips"></div>
         </div>
 
         <div class="setting-group">
-          <label for="providerSelect">Main Location Source</label>
+          <label>Accent Theme &amp; Units</label>
+          <div class="swatch-row" id="themeSwatches">
+            <button type="button" class="swatch active" data-theme="emerald" style="--sw:#10B981;" title="Emerald">Emerald</button>
+            <button type="button" class="swatch" data-theme="cyan" style="--sw:#06B6D4;" title="Cyan">Cyan</button>
+            <button type="button" class="swatch" data-theme="amber" style="--sw:#F59E0B;" title="Amber">Amber</button>
+            <button type="button" class="swatch" data-theme="violet" style="--sw:#8B5CF6;" title="Violet">Violet</button>
+            <button type="button" class="swatch" data-theme="crimson" style="--sw:#F43F5E;" title="Crimson">Crimson</button>
+          </div>
+          <div class="prefs-grid">
+            <label class="switch-row"><span>Compact Pill HUD</span><input type="checkbox" id="compactHudToggle" /></label>
+            <label class="switch-row"><span>24-Hour Clock</span><input type="checkbox" id="time24Toggle" /></label>
+            <label class="switch-row"><span>Strict Privacy (Hide coords/ZIP/BGP)</span><input type="checkbox" id="strictPrivacyToggle" /></label>
+            <div class="unit-row">
+              <span>Distance Unit</span>
+              <div class="seg-group">
+                <button type="button" class="seg-btn active" data-unit="km">km</button>
+                <button type="button" class="seg-btn" data-unit="mi">mi</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="providerSelect">Primary Location Source</label>
           <select id="providerSelect">
-            <option value="ipquery.io">ipquery.io (Recommended • Fast &amp; Accurate)</option>
-            <option value="ipwho.is">ipwho.is (Great for Country &amp; Timezone)</option>
-            <option value="ipinfo.io">ipinfo.io (Great for Postal Codes)</option>
-            <option value="ipapi.is">ipapi.is (Great for Mobile &amp; VPN Detection)</option>
+            <option value="ipquery.io">ipquery.io (Fast + VPN/Mobile Flags)</option>
+            <option value="ip-info.com">ip-info.com (District + Anycast + Type)</option>
+            <option value="ipwho.is">ipwho.is (Country + TZ + Currency)</option>
+            <option value="ipinfo.io">ipinfo.io (Postal + Anycast + Hostname)</option>
+            <option value="ipapi.is">ipapi.is (ASN + Company)</option>
             <option value="freeipapi.com">freeipapi.com (Fast Backup)</option>
-            <option value="ip.sb">ip.sb (Backup City Lookup)</option>
-            <option value="geojs.io">geojs.io (Simple Backup)</option>
-            <option value="ipapi.co">ipapi.co (Backup Lookup)</option>
+            <option value="ip.sb">ip.sb (Backup)</option>
+            <option value="geojs.io">geojs.io (Backup)</option>
+            <option value="ipapi.co">ipapi.co (Backup)</option>
           </select>
-          <p class="hint">PeerPulse automatically cross-checks 12+ public location sources together so one wrong map pin doesn’t fool you.</p>
+          <p class="hint">Phase 1 races your chosen primary with the fastest healthy sources. Phase 2 verifies all 14+ GeoIP, Team Cymru BGP, RIPE Atlas, RDAP/Geofeed &amp; Shodan feeds.</p>
         </div>
 
         <div class="setting-group">
-          <label>Window Size <span id="popupSizeVal" class="muted-val">390 × 480</span></label>
+          <label>Window Size <span id="popupSizeVal" class="muted-val">410 × 520</span></label>
           <div class="preset-row">
-            <button type="button" class="btn-mini preset-btn" data-w="330" data-h="400">Mini</button>
-            <button type="button" class="btn-mini preset-btn" data-w="390" data-h="480">Default</button>
-            <button type="button" class="btn-mini preset-btn" data-w="460" data-h="530">Medium</button>
-            <button type="button" class="btn-mini preset-btn" data-w="580" data-h="560">Wide</button>
+            <button type="button" class="btn-mini preset-btn" data-w="340" data-h="420">Mini</button>
+            <button type="button" class="btn-mini preset-btn" data-w="410" data-h="520">Default</button>
+            <button type="button" class="btn-mini preset-btn" data-w="500" data-h="560">Studio</button>
+            <button type="button" class="btn-mini preset-btn" data-w="640" data-h="580">Wide</button>
+            <button type="button" class="btn-mini preset-btn" data-w="760" data-h="590">Max</button>
           </div>
-          <div class="slider-row">
-            <span>Width</span>
-            <input type="range" id="popupWidthRange" min="320" max="620" step="10" value="390" />
-          </div>
-          <div class="slider-row">
-            <span>Height</span>
-            <input type="range" id="popupHeightRange" min="360" max="580" step="10" value="480" />
-          </div>
+          <div class="slider-row"><span>Width</span><input type="range" id="popupWidthRange" min="320" max="780" step="10" value="410" /></div>
+          <div class="slider-row"><span>Height</span><input type="range" id="popupHeightRange" min="360" max="590" step="10" value="520" /></div>
         </div>
 
         <div class="setting-group">
-          <label>Floating Box Size &amp; Position <span id="hudSizeVal" class="muted-val">276px • 94%</span></label>
-          <div class="slider-row">
-            <span>Width</span>
-            <input type="range" id="hudWidthRange" min="228" max="440" step="4" value="276" />
-          </div>
-          <div class="slider-row">
-            <span>Scale</span>
-            <input type="range" id="hudScaleRange" min="75" max="125" step="5" value="94" />
-          </div>
-          <button type="button" class="btn-secondary full-width" id="resetHudPosBtn">Reset Box Size &amp; Position</button>
+          <label>Floating HUD Size &amp; Position <span id="hudSizeVal" class="muted-val">288px • 96%</span></label>
+          <div class="slider-row"><span>Width</span><input type="range" id="hudWidthRange" min="236" max="460" step="4" value="288" /></div>
+          <div class="slider-row"><span>Scale</span><input type="range" id="hudScaleRange" min="75" max="125" step="5" value="96" /></div>
+          <button type="button" class="btn-secondary full-width" id="resetHudPosBtn">Reset HUD Size &amp; Position</button>
         </div>
 
         <div class="setting-group guide-card">
-          <label>What the Badges Mean</label>
+          <label>Shortcuts &amp; Badge Guide</label>
+          <p class="hint"><code>Alt+Shift+P</code> Show/Hide HUD &bull; <code>Alt+Shift+M</code> Mask IP &bull; <code>Alt+Shift+C</code> Compact Pill Mode (customizable at <code>chrome://extensions/shortcuts</code>).</p>
           <div class="guide-items">
-            <div class="guide-item">
-              <span class="guide-badge guide-green">Home Wi-Fi</span>
-              <span>Shows the person’s city or nearby area (usually accurate within ~3–16 km).</span>
-            </div>
-            <div class="guide-item">
-              <span class="guide-badge guide-purple">Mobile Data</span>
-              <span>Phones on 4G/5G show their carrier’s regional tower hub (can be 50–200 km from their exact town).</span>
-            </div>
-            <div class="guide-item">
-              <span class="guide-badge guide-amber">Hidden / VPN</span>
-              <span>If they use a VPN or the site hides IPs behind a server, the map shows the server’s city instead.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="setting-group">
-          <label>Popular Chat Sites Supported (+ Any Website)</label>
-          <div class="domain-chips">
-            <span>All Video Chats</span><span>ome.tv</span><span>opentalk.to</span><span>monkey.app</span>
-            <span>monkeytalk.app</span><span>uhmegle.com</span><span>uhmingle.com</span><span>omegleweb.com</span>
-            <span>ometv.chat</span><span>minichat.com</span><span>chatruletka.com</span><span>chatroulette.com</span>
-            <span>emeraldchat.com</span><span>thundr.com</span><span>camsurf.com</span><span>chitchat.gg</span>
-            <span>azarlive.com</span><span>bazoocam.org</span><span>camloo.com</span><span>flingster.com</span>
+            <div class="guide-item"><span class="guide-badge guide-green">Home Wi-Fi</span><span>Broadband ISP PoP (~3–16 km metro accuracy).</span></div>
+            <div class="guide-item"><span class="guide-badge guide-purple">Mobile 4G/5G</span><span>Carrier regional gateway (50–200 km radius).</span></div>
+            <div class="guide-item"><span class="guide-badge guide-amber">VPN / Anycast</span><span>Exit server or global network node, not home town.</span></div>
           </div>
         </div>
 
         <div class="setting-group author-card">
-          <label>
-            Developer &amp; Copyright
-            <span class="license-badge">All Rights Reserved</span>
-          </label>
+          <label>Developer &amp; Copyright <span class="license-badge">All Rights Reserved</span></label>
           <div class="author-grid">
-            <div><span class="author-k">Made By</span> <strong>Ved Mangukiya</strong></div>
+            <div><span class="author-k">Engineered By</span> <strong>Ved Mangukiya</strong></div>
             <div><span class="author-k">Email</span> <a href="mailto:vedmangukiya05@gmail.com">vedmangukiya05@gmail.com</a></div>
             <div><span class="author-k">GitHub</span> <a href="https://github.com/Ved-mangukiya" target="_blank" rel="noopener noreferrer">github.com/Ved-mangukiya</a></div>
           </div>
-          <p class="hint">Copyright &copy; 2026 Ved Mangukiya. Free to install from the official repo or Chrome Web Store. Copying, renaming, or re-uploading is prohibited. Shortcuts: <code>Alt+Shift+P</code> (Show/Hide Box) &bull; <code>Alt+Shift+M</code> (Hide IP).</p>
+          <p class="hint">Copyright &copy; 2026 Ved Mangukiya. All rights reserved. 100% client-side, zero telemetry, zero API keys.</p>
         </div>
       </section>
     </main>
 
     <footer class="app-footer">
-      <span>PeerPulse v3.0.0</span>
+      <span>PeerPulse v4.0.0</span>
       <span>Engineered by <strong>Ved Mangukiya</strong></span>
     </footer>
     <div id="popupResizeHandle" class="popup-resize-handle" title="Drag bottom-left corner to resize popup"></div>
   </div>
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

@@ -1,39 +1,40 @@
-# PeerPulse - System Architecture
+# PeerPulse v4.0 - System Architecture
 
 **Author:** Ved Mangukiya (`vedmangukiya05@gmail.com`)  
-**Platform:** Chrome / Chromium Manifest V3  
-**Version:** `3.0.0`
+**Platform:** Chrome / Chromium Manifest V3 (Zero-Build Native ES Modules)  
+**Version:** `4.0.0`
 
 ---
 
-## 1. Three-Context Execution Pipeline
-
-PeerPulse operates across three isolated Chromium execution contexts so WebRTC interception works reliably at `document_start` across every website while UI isolation and cross-origin intelligence lookups remain protected.
+## 1. Three-Context Modular Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Page["Active Browser Tab (Universal HTTP/HTTPS Coverage)"]
-    M["injected.js (MAIN world, all frames)\nRTCPeerConnection Hook • Min-RTT • Inbound Stats"]
-    I["content.js (ISOLATED world, top frame)\nDormant by Default on Non-Chat Sites • Closed Shadow DOM HUD"]
+  subgraph Page["Active Browser Tab (HTTP/HTTPS)"]
+    M["injected.js (MAIN world, all frames)\nRTCPeerConnection • 6to4/Teredo/NAT64 • RTT Dist\nICE/DTLS Topology • SDP & Media Forensics"]
+    I["content.js (ISOLATED world, top frame)\nWeakSet Per-Frame Nonce • Dormant Mode\nClosed Shadow DOM HUD + Compact Pill"]
     M -- "window.postMessage\n(PEERPULSE_MAIN + nonce)" --> I
   end
 
-  subgraph Ext["Extension Service Worker & Popup"]
-    SW["background.js (MV3 Service Worker)"]
-    SESS[("chrome.storage.session\ngeo_v3_*, self_coords, provider_cooldowns")]
-    ST[("chrome.storage.local\nlatestPeer, peerHistory, liveSession, settings")]
-    POP["popup.html / popup.css / popup.js"]
-    I -- "chrome.runtime + peerpulse-enrichment port" --> SW
-    POP -- "chrome.runtime + peerpulse-enrichment port" --> SW
+  subgraph Ext["MV3 Service Worker & Command Center"]
+    SW["background.js (ES Module Worker)\nStorage Mutex • Pure-Geo Cache • chrome.commands"]
+    LIB["lib/\nip-math • geodesy • network-intel\ngeo-providers • consensus-engine\ndevice-forensics • world-atlas • formatters"]
+    UI["popup.html / popup.css / popup.js\npopup-map.js (Canvas Radar + OSM)\npopup-charts.js (RTT / Physics / Risk / Bars)"]
+    SESS[("chrome.storage.session\ngeo_v4_*, gftbl_*, self_coords,\nprovider_health_v4")]
+    ST[("chrome.storage.local\nlatestPeer, peerHistory (250),\nliveSession, settings")]
+    I -- "chrome.runtime + peerpulse-enrichment" --> SW
+    UI -- "chrome.runtime + peerpulse-enrichment" --> SW
+    SW --> LIB
+    UI --> LIB
     SW <--> SESS
     SW --> ST
     ST -- "storage.onChanged" --> I
-    ST -- "storage.onChanged" --> POP
+    ST -- "storage.onChanged" --> UI
   end
 
-  subgraph APIs["Public HTTPS Intelligence Sources"]
-    GEO["GeoIP Providers\nipquery.io • ipwho.is • ipinfo.io • ipapi.is\nfreeipapi.com • ip.sb • geojs.io • ipapi.co\ndb-ip.com • ip.guide • geoiplookup.io"]
-    NET["Routing & Verification\nstat.ripe.net • ipmap-api.ripe.net • rdap.org\npeeringdb.com • dns.google • internetdb.shodan.io • nominatim"]
+  subgraph APIs["Public Zero-Key HTTPS Sources"]
+    GEO["14 GeoIP Sources\nipquery.io • ip-info.com • ipwho.is • ipinfo.io\nipapi.is • freeipapi.com • ip.sb • geojs.io\nipapi.co • db-ip.com • ip.guide • geoiplookup.io\nripe-ipmap (active anycast) • ripe-maxmind"]
+    NET["Authoritative Routing & OSINT\nTeam Cymru DoH (v4/v6) • RIPEstat (netinfo,\nas-overview, abuse, rir-geo, rpki, whois)\nRDAP + RFC 8805/9632 LPM Geofeed\nPeeringDB • Shodan InternetDB • Nominatim • CF Trace"]
     SW --> GEO
     SW --> NET
   end
@@ -43,29 +44,29 @@ flowchart LR
 
 ## 2. File Inventory
 
-| File | Context | Responsibility |
-|---|---|---|
-| `manifest.json` | Config | MV3 configuration (`v3.0.0`), universal `https://*/*` & `http://*/*` `content_scripts`, `storage` permission, HTTPS-only `host_permissions` |
-| `injected.js` | `MAIN` World | Wraps `RTCPeerConnection` & `webkitRTCPeerConnection`, ranks candidates, collects min-RTT samples, parses SDP & media stats |
-| `content.js` | `ISOLATED` World | Nonce-verified bridge, dormant zero-DOM mode on regular browsing tabs, Closed Shadow DOM HUD, pointer drag/resize, fullscreen tracking |
-| `background.js` | Service Worker | IPv4/IPv6 validation, Phase 1 parallel GeoIP race, Phase 2 spatial clustering, parallel BGP/WHOIS/PeeringDB/PTR/Nominatim enrichment |
-| `popup.html`, `popup.css`, `popup.js` | Toolbar UI | Responsive dashboard (`320px`–`620px+`), OSM map embed, provider pinning, non-destructive history snapshot mode, domain mute list |
-| `LICENSE`, `PRIVACY.md`, `SECURITY.md` | Legal & Trust | Strict All Rights Reserved terms, client-side privacy guarantees, and security policy |
+| File | Role |
+|---|---|
+| `manifest.json` | MV3 `v4.0.0`, `"type": "module"` SW, `commands` (`Alt+Shift+P/M/C`), `storage` + explicit HTTPS `host_permissions` |
+| `injected.js` | Self-contained `MAIN` world hook: candidate ranking, tunnel decoding, `0.1 ms` RTT stats, ICE/DTLS topology, SDP & virtual-cam forensics |
+| `content.js` | Self-contained `ISOLATED` world bridge & Closed Shadow DOM HUD: per-frame `WeakSet` nonce, Compact Pill, sparkline, magnetic snap, 5 themes |
+| `background.js` | ES module service worker: serialized storage mutex, pure-geo cache, Phase 1/2 orchestration, dual-stack cross-check, DoH domain lookup |
+| `lib/ip-math.js` | RFC IPv4/IPv6 validator, embedded IPv4 decoder, `BigInt` 128-bit CIDR & RFC 8805/9632 LPM geofeed parser, Cymru/ARPA builders |
+| `lib/geodesy.js` | WGS-84 Vincenty inverse, SLERP arcs, geodesic rings, antimeridian-safe Weiszfeld median, centroid detector, CBG fiber physics |
+| `lib/network-intel.js` | 280+ IATA/IXP PoPs, CLLI telecom prefixes, stopword-guarded PTR parser, ASN/satellite/VPN/Tor/iCloud relay classifier, 0–100 risk scorer |
+| `lib/geo-providers.js` | 14 GeoIP + 11 routing/OSINT adapters + `ProviderHealthRegistry` EWMA latency & circuit-breaker cooldowns |
+| `lib/consensus-engine.js` | Lineage-deduped spatial clustering, active-anycast guard, CBG RTT physics pruning, postal & timezone voting, accuracy decomposition |
+| `lib/device-forensics.js` | Deep SDP/codec/OS/browser/virtual-cam forensic analyzer & G.107 MOS voice estimator |
+| `lib/world-atlas.js` | Compact offline vector landmass polygons & reference hubs for instant dark-mode radar rendering |
+| `lib/formatters.js` | Unit-aware formatters, strict privacy masking, safe URL validator, JSON/CSV/Markdown report exporters, history analytics |
+| `popup.html`, `popup.css`, `popup.js` | 4-tab Command Center (`Live`, `Signals Lab`, `Saved`, `Settings`) + 2-column full-tab mode + 5 accent themes |
+| `popup-map.js` | Offline HiDPI Canvas **Vector Radar** (arcs, c-bound circle, provider pins, hover/click) + aspect-corrected OSM Dark/Light embed |
+| `popup-charts.js` | HiDPI Canvas RTT sparkline, CBG speed-of-light cone plot, VPN risk arc gauge, OS/Country/ISP horizontal bar breakdowns |
+| `tests/peerpulse.test.mjs` | Node 24 built-in automated unit test suite (12 suites covering math, geodesy, physics, intel, forensics, consensus & exports) |
 
 ---
 
-## 3. Zero-Clutter Universal Activation
+## 3. Running Automated Tests
 
-1. `injected.js` wraps `RTCPeerConnection` passively at `document_start` across all frames without touching page DOM.
-2. `content.js` checks whether the hostname matches a known video-chat platform (`CURATED_CHAT_SUFFIXES`) and is not in `mutedSites`:
-   - **Curated chat sites:** mounts the Closed Shadow DOM HUD in Ready state immediately.
-   - **All other websites:** injects **zero DOM elements** until `injected.js` observes an actual public peer IP (`PEER_IP`) or inbound WebRTC media stream (`PEER_MEDIA`), ignoring 0-candidate STUN browser probes.
-
----
-
-## 4. Spatial Consensus & Speed-of-Light RTT Verification
-
-1. **Candidate Ranking:** `srflx` → `prflx` → `host` → `sdp` always outrank `relay`. Non-nominated TURN relays wait `450 ms` so direct peers win cleanly.
-2. **Phase 1 (Fast Race):** Races top 3 healthy providers in `DEFAULT_ORDER` within a `1400 ms` fast window.
-3. **Phase 2 (Multi-Source Clustering):** Cross-checks remaining GeoIP APIs, **RIPE NCC IPmap**, **RIPEstat MaxMind/Network-Info**, **RDAP / RIPEstat WHOIS**, **Google DoH PTR**, and **Shodan InternetDB**, clustering coordinates (`25 km` broadband / `180 km` cellular) with **provider-lineage weighting** and country-centroid down-weighting (`!r.city`).
-4. **RTT Fiber Physics:** Checks Haversine distance against minimum WebRTC RTT (`c_fiber ≈ 200 km/ms` one-way) to catch VPN detours, Anycast edges, and stale GeoIP coordinates.
+```bash
+node --test tests/peerpulse.test.mjs
+```

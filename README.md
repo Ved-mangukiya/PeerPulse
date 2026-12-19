@@ -1,19 +1,20 @@
 <div align="center">
-  <img src="assets/banner.png" alt="PeerPulse - Live Chat Location & Map Finder" width="100%" />
+  <img src="assets/banner.png" alt="PeerPulse - Live Chat Location, Radar Map & Signal Lab" width="100%" />
 
   <p>
-    <strong>Instantly see the country, city, distance, internet provider, and live map of people you match with on OmeTV, OpenTalk, Monkey, Uhmegle, Uhmingle, Omegle, and every video chat website.</strong>
+    <strong>PeerPulse v4.0 — Precision country, city, WGS-84 distance, offline tactical radar map, fiber speed-of-light physics, VPN risk scoring, and OS/device clues across OmeTV, OpenTalk, Monkey, Uhmegle, and every video chat website.</strong>
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Works%20On-Every%20Video%20Chat%20Site-10B981?style=flat-square&labelColor=0B0D11" alt="Works on Every Site" />
-    <img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Edge%20%7C%20Brave-262E3A?style=flat-square&labelColor=0B0D11" alt="Chromium Browsers" />
-    <img src="https://img.shields.io/badge/Setup-No%20Coding%20or%20API%20Keys-F59E0B?style=flat-square&labelColor=0B0D11" alt="No Setup Needed" />
+    <img src="https://img.shields.io/badge/Version-4.0.0-10B981?style=flat-square&labelColor=0B0D11" alt="Version 4.0.0" />
+    <img src="https://img.shields.io/badge/Sources-14%2B%20GeoIP%20%2B%20BGP%20%2B%20RIPE-06B6D4?style=flat-square&labelColor=0B0D11" alt="14+ Sources" />
+    <img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Opera-262E3A?style=flat-square&labelColor=0B0D11" alt="Chromium Browsers" />
+    <img src="https://img.shields.io/badge/Zero%20Build-No%20API%20Keys%20%7C%20100%25%20Local-F59E0B?style=flat-square&labelColor=0B0D11" alt="Zero Build" />
     <img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-EF4444?style=flat-square&labelColor=0B0D11" alt="All Rights Reserved" />
   </p>
 
   <p>
-    Made by <strong>Ved Mangukiya</strong> &bull;
+    Engineered by <strong>Ved Mangukiya</strong> &bull;
     <a href="mailto:vedmangukiya05@gmail.com">vedmangukiya05@gmail.com</a> &bull;
     <a href="https://github.com/Ved-mangukiya">github.com/Ved-mangukiya</a>
   </p>
@@ -21,91 +22,47 @@
 
 ---
 
-## What It Looks Like
+## What Makes v4.0 Stand Out
 
-<div align="center">
-  <img src="assets/popup-preview.png" alt="PeerPulse Extension Window and Floating Screen Box" width="100%" />
-</div>
-
----
-
-## Why People Use PeerPulse
-
-- **Works Everywhere Automatically:** Works right out of the box on **OmeTV, OpenTalk, Monkey, MonkeyTalk, Uhmegle, Uhmingle, Omegle, MiniChat, Chatruletka, EmeraldChat, Thundr**, and **any other video chat website** - no complicated settings required.
-- **No Coding, No Accounts, 100% Free:** Just install it in Chrome (takes 60 seconds) and start chatting. No API keys, no sign-up, no server tracking.
-- **Super Accurate Map & City Check:** Instead of relying on just one guess, PeerPulse checks **12+ location sources** at once and checks connection speed to spot VPNs or fake map pins.
-- **Knows Wi-Fi vs. Mobile Data vs. VPN:** Clearly tells you whether someone is on **Home Wi-Fi**, **Mobile Data (4G/5G)**, a **VPN**, or **Hidden by Server**.
-- **YouTuber & Streamer Safe (`Hide IP`):** Turn on **`Hide IP`** (`Alt + Shift + M`) to blur the numbers on your screen while still showing the city, country, and map to your viewers.
-- **Stays Out of Your Way:** On normal websites like YouTube, Google, or Instagram, nothing pops up on your screen. It only opens when you are on a video chat site.
+- **14+ GeoIP + Authoritative Routing Consensus:** Cross-checks `ipquery.io`, `ip-info.com`, `ipwho.is`, `ipinfo.io`, `ipapi.is`, `freeipapi.com`, `ip.sb`, `geojs.io`, `ipapi.co`, `db-ip.com`, `ip.guide`, `geoiplookup.io`, **RIPE Atlas IPmap** (with active Anycast detection!), **RIPEstat**, **Team Cymru DoH (`origin`/`origin6`)**, **RDAP / RFC 8805 & 9632 IPv4+IPv6 LPM Geofeeds**, **PeeringDB**, **Shodan InternetDB**, and **Nominatim**.
+- **Real Physics & Geodesy:** Uses **WGS-84 Vincenty ellipsoidal distance**, an **antimeridian-safe Weiszfeld geometric median**, **Null-Island & country-centroid filtering**, and **ITU-T G.652 silica-fiber CBG physics (`102.095 km/ms` RTT bound)** to automatically prune physically impossible GeoIP pins!
+- **Interactive Dual-Mode Map:** Instant offline HiDPI **Vector Radar** (great-circle route arc, dashed speed-of-light constraint circle, ±cluster ring, color-coded provider pins with hover & click-to-lock, PTR PoP hub pin, drag/pan/wheel-zoom) + aspect-corrected **Dark Street** & **Light Street** OpenStreetMap views.
+- **Signals Lab & Full-Tab Command Center:** Dedicated **Signals Lab** tab with live RTT sparkline/distribution chart, distance-vs-RTT speed-of-light cone plot, VPN/Proxy 0–100 risk gauge, OS/Browser probability bars, virtual-cam/OBS detector, ICE/DTLS/SRTP topology, and API health latency benchmarks — plus a spacious 2-column **Tab ↗** view.
+- **Streamer-Safe & Zero Clutter:** Ultra-slim **Compact Pill HUD** (`Alt+Shift+C`), **Hide IP** (`Alt+Shift+M`), **Strict Privacy** mode (also hides coords/ZIP/BGP), **5 accent themes**, **km/mi**, **12h/24h**, and completely dormant zero-DOM operation on normal websites.
+- **Saved Match Analytics & Exports:** Stores up to 250 matches locally with stars, personal notes, country/ISP breakdown bars, search/filter/sort, single delete, and formula-safe **JSON / CSV / Markdown** exports.
 
 ---
 
-## How to Install on Your PC (60 Seconds, No Coding Needed)
+## Install in 60 Seconds (Zero Build, No Coding Needed)
 
-Works on **Windows, Mac, and Linux** in **Google Chrome**, **Microsoft Edge**, **Brave**, **Opera**, or **Vivaldi**.
+Works on **Windows, macOS, Linux, and ChromeOS** in **Google Chrome, Edge, Brave, Opera, Vivaldi, and Arc**.
 
-### Step 1 - Download the Folder
-1. Click the green **`<> Code`** button near the top of this page.
-2. Click **`Download ZIP`**.
-3. Open your **Downloads** folder, right-click the downloaded `.zip` file, and choose **`Extract All...`** (on Mac, just double-click it).
-4. Save the extracted folder somewhere safe - like your **Documents** folder (`Documents\PeerPulse`).
-   > **Important:** Keep that folder on your computer! Chrome reads the extension from that folder, so don't delete it after installing.
+1. Download or extract this folder so **`manifest.json`** is directly inside it.
+2. Open **`chrome://extensions`** (or `edge://extensions` / `brave://extensions`).
+3. Toggle **Developer mode** ON (top-right).
+4. Click **Load unpacked** and select this folder.
+5. Pin **PeerPulse**, click **Check My IP**, and open any video chat site!
 
-### Step 2 - Add It to Your Browser
-1. Open **Google Chrome** (or Edge / Brave).
-2. Click the address bar at the top, type **`chrome://extensions`**, and press **Enter** *(use `edge://extensions` for Edge or `brave://extensions` for Brave)*.
-3. Turn **ON** the **`Developer mode`** switch in the top-right corner.
-4. Click **`Load unpacked`** in the top-left corner.
-5. Select the extracted folder that has **`manifest.json`** inside it.
-   *(Tip: If unzipping created a folder inside a folder, open the first folder and select the inner folder that contains `manifest.json`.)*
-
-### Step 3 - Pin & Test It
-1. Click the **puzzle piece icon** at the top-right of Chrome and click the **Pin** icon next to **PeerPulse**.
-2. Click the green **PeerPulse** icon &rarr; click **`Check My IP`** to see how it works on your own internet connection.
-3. Now open **OmeTV**, **OpenTalk**, **Uhmegle**, **Monkey**, or any video chat site - location info will appear automatically whenever you match!
-
-*(When published on the Chrome Web Store, you will also be able to install it in 1 click directly from the Store.)*
-
-### How to Update Later
-Download the new ZIP, replace the files in your PeerPulse folder, go to `chrome://extensions`, and click the **Reload (`↻`)** icon on PeerPulse.
+*(To verify the math, physics, consensus, and security logic locally: run `node --test tests/peerpulse.test.mjs`.)*
 
 ---
 
-## What the Badges Mean (Plain English)
+## Keyboard Shortcuts (Cross-OS via `chrome.commands`)
 
-| Badge | What It Means |
-|---|---|
-| **Home Wi-Fi** | Usually accurate to the person’s city or nearby area (within ~3–16 km). |
-| **Mobile Data 4G/5G** | Phones use cell towers connected to regional hubs - the map shows their carrier's regional hub (often 50–200 km from their town), never exact GPS. |
-| **VPN / Proxy** | The person is using a VPN or proxy, so the map shows the VPN server’s city. |
-| **Hidden by Server** | The chat website hid their real IP behind its own server, so only the server's city is visible. |
-| **Speed Check OK / Likely VPN** | Checks if their ping speed physically matches the map distance so you know if a location is real or spoofed. |
+- **`Alt + Shift + P`** — Show / hide floating HUD
+- **`Alt + Shift + M`** — Toggle streamer IP/rDNS mask (`Hide IP`)
+- **`Alt + Shift + C`** — Toggle ultra-slim 1-line **Compact Pill** HUD
+- Customize anytime at `chrome://extensions/shortcuts`
 
 ---
 
-## Handy Shortcuts
+## Privacy, Security & Architecture
 
-- **`Alt + Shift + P`** - Show or hide the floating box on your screen
-- **`Alt + Shift + M`** - Hide/blur IP numbers for YouTube videos or livestreams
-- **Drag the top bar** of the floating box to move it anywhere on screen
-- **Click any row** under **Compare Location Sources** to switch the map pin to that source
-- **Hide on specific sites:** In **Settings & Help**, type any website (like `meet.google.com`) if you never want the box popping up there
-
----
-
-## Privacy & Safety
-
-- **Zero Personal Data Collected:** Everything happens inside your own browser. No data is sent to the developer or stored online.
-- **No Passwords or Keys:** There are zero private API keys, accounts, or tracking scripts anywhere in this project.
-- Full details: [Privacy Policy](PRIVACY.md) &bull; [Security Policy](SECURITY.md) &bull; [How It Works Under the Hood](docs/architecture.md) &bull; [Chrome Web Store Guide](docs/chrome-web-store.md)
+- **100% Client-Side • Zero API Keys • Zero Telemetry:** Everything runs directly in your browser.
+- Docs: [Privacy Policy](PRIVACY.md) • [Security Policy](SECURITY.md) • [Architecture](docs/architecture.md) • [Changelog](CHANGELOG.md)
 
 ---
 
 ## Developer & Copyright
 
-- **Created By:** Ved Mangukiya
-- **Email:** [vedmangukiya05@gmail.com](mailto:vedmangukiya05@gmail.com)
-- **GitHub:** [https://github.com/Ved-mangukiya](https://github.com/Ved-mangukiya)
-
-Copyright &copy; 2026 **Ved Mangukiya**. All Rights Reserved. See [LICENSE](LICENSE).  
-Free to download and use personally from this repository or the official Chrome Web Store listing. **Copying, renaming, editing to claim as yours, or re-uploading this extension to any store is strictly prohibited.**
+Copyright &copy; 2026 **Ved Mangukiya** (`vedmangukiya05@gmail.com`, [github.com/Ved-mangukiya](https://github.com/Ved-mangukiya)). **All Rights Reserved.** See [LICENSE](LICENSE).

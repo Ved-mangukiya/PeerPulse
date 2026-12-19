@@ -1,16 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "PeerPulse - Chat Location & Map Finder",
+  "name": "PeerPulse - Chat Location, Radar Map & Signal Lab",
   "short_name": "PeerPulse",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "author": "Ved Mangukiya <vedmangukiya05@gmail.com>",
   "homepage_url": "https://github.com/Ved-mangukiya/PeerPulse",
-  "description": "See the country, city, distance, internet provider, and live map of matches on OmeTV, OpenTalk, Monkey, Uhmegle, and all video chats. By Ved Mangukiya.",
+  "description": "Precision country, city, geodesic radar map, fiber-ping physics, VPN risk, and device clues on OmeTV, OpenTalk, Monkey, Uhmegle, and all video chats. By Ved Mangukiya.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
     "https://ipinfo.io/*",
+    "https://ip-info.com/*",
     "https://api.ipquery.io/*",
     "https://ipwho.is/*",
     "https://ipapi.co/*",
@@ -27,8 +28,32 @@
     "https://dns.google/*",
     "https://internetdb.shodan.io/*",
     "https://nominatim.openstreetmap.org/*",
-    "https://json.geoiplookup.io/*"
+    "https://json.geoiplookup.io/*",
+    "https://www.cloudflare.com/*"
   ],
+  "commands": {
+    "toggle-hud": {
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Alt+Shift+P"
+      },
+      "description": "Show or hide the PeerPulse floating HUD"
+    },
+    "toggle-privacy": {
+      "suggested_key": {
+        "default": "Alt+Shift+M",
+        "mac": "Alt+Shift+M"
+      },
+      "description": "Toggle streamer Hide IP privacy mask"
+    },
+    "toggle-compact": {
+      "suggested_key": {
+        "default": "Alt+Shift+C",
+        "mac": "Alt+Shift+C"
+      },
+      "description": "Toggle compact 1-line telemetry pill HUD"
+    }
+  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -36,7 +61,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "PeerPulse - WebRTC Peer Locator (by Ved Mangukiya)",
+    "default_title": "PeerPulse v4.0 - Radar Map & WebRTC Telemetry (by Ved Mangukiya)",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -44,7 +69,8 @@
     }
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "content_scripts": [
     {
